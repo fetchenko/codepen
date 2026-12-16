@@ -1,6 +1,6 @@
 # CodePen Projects
 
-A collection of small frontend experiments, interactive demos, and visual explanations. Try the live projects or explore their source code.
+A collection of small frontend experiments, interactive demos, and visual explanations. 
 
 ## Projects
 
