@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f6fa">
+<title>Collision Detection Visualizer: Multiple Rectangles</title>
+<meta name="description" content="Drag several rectangles and watch which pairs collide, using AABB collision detection with a pairwise check in JavaScript.">
+<link rel="canonical" href="https://fetchenko.github.io/codepen/collision-detection/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Collision Detection Visualizer: Multiple Rectangles">
+<meta property="og:description" content="Drag several rectangles and watch which pairs collide, using AABB collision detection with a pairwise check in JavaScript.">
+<meta property="og:url" content="https://fetchenko.github.io/codepen/collision-detection/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🟩</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Collision Detection Visualizer: Multiple Rectangles","description":"Drag several rectangles and watch which pairs collide, using AABB collision detection with a pairwise check in JavaScript.","url":"https://fetchenko.github.io/codepen/collision-detection/","inLanguage":"en","learningResourceType":"Interactive demo"}</script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f6fa;--ink:#17202e;--grid:#d5deea;--a:#2563c9;--b:#c2410c;--o:#15803d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a27;--ink:#e6edf7;--grid:#27344a;--a:#6ea8ff;--b:#ff9a62;--o:#55d488;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a27;--ink:#e6edf7;--grid:#27344a;--a:#6ea8ff;--b:#ff9a62;--o:#55d488;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:52px 20px 20px}
+main{max-width:640px;margin:auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+svg#s{width:100%;touch-action:none;border:1px solid var(--grid);display:block;margin:12px 0}
+rect.box{fill-opacity:.15;stroke-width:2;cursor:move}
+pre{overflow-x:auto;font-size:14px}
+b.a{color:var(--a)}b.b{color:var(--b)}b.o{color:var(--o)}
+a{color:inherit}
+@media(max-width:480px){body{padding-left:14px;padding-right:14px}}
+</style>
+</head>
+<body>
+<main>
+<a href="../" aria-label="Back to all projects" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:20px;text-decoration:none">← All projects</a>
+<a href="https://github.com/fetchenko/codepen" aria-label="Source code on GitHub" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:20px;display:inline-flex;align-items:center;gap:8px;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>GitHub</a>
+<h1>Collision detection visualizer</h1>
+<p>Drag any rectangle, or resize it from its corner dot. A rectangle changes color when it overlaps at least one other. The list under the drawing names each overlapping pair.</p>
+<svg id="s" viewBox="0 0 400 300" role="img" aria-label="Draggable rectangles showing collisions"></svg>
+<p id="out" aria-live="polite"></p>
+<h2>How it works</h2>
+<p>Two rectangles collide when they share some area. That is true only if both of these hold:</p>
+<ul>
+<li><b>Horizontally:</b> each one starts to the left of where the other ends.</li>
+<li><b>Vertically:</b> each one starts above where the other ends.</li>
+</ul>
+<p>If either fails, there is a gap or only a shared edge, so it is not a collision. The code checks every pair once.</p>
+<pre><code>function intersects(a, b) {
+  return a.x &lt; b.x + b.w &amp;&amp; b.x &lt; a.x + a.w &amp;&amp;
+         a.y &lt; b.y + b.h &amp;&amp; b.y &lt; a.y + a.h;
+}
+
+for (let i = 0; i &lt; rects.length; i++) {
+  for (let j = i + 1; j &lt; rects.length; j++) {
+    if (intersects(rects[i], rects[j])) {
+      // rects i and j collide
+    }
+  }
+}</code></pre>
+</main>
+<script>
+const s=document.getElementById('s');
+const rects=[[30,30,90,70],[90,70,80,90],[230,40,120,60],[60,200,100,60],[240,160,90,100]]
+  .map(([x,y,w,h],i)=>({x,y,w,h,name:'ABCDE'[i]}));
+function intersects(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
+const make=(n,parent)=>parent.appendChild(document.createElementNS('http://www.w3.org/2000/svg',n));
+const set=(e,a)=>{for(const k in a)e.setAttribute(k,a[k])};
+rects.forEach(r=>{
+  r.g=make('g',s);r.box=make('rect',r.g);r.label=make('text',r.g);r.dot=make('circle',r.g);
+  r.dot.style.cssText='fill:var(--ink);cursor:nwse-resize';
+  r.g.style.cursor='move';r.label.textContent=r.name;r.label.style.fill='var(--ink)';
+});
+let drag=null;
+function draw(){
+  const hit=new Set(),pairs=[];
+  for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){
+    const a=rects[i],b=rects[j];
+    if(intersects(a,b)){hit.add(a).add(b);pairs.push(a.name+' and '+b.name)}
+  }
+  rects.forEach(r=>{
+    const c=hit.has(r)?'var(--b)':'var(--a)';
+    set(r.box,{x:r.x,y:r.y,width:r.w,height:r.h});
+    r.box.style.cssText=`fill:${c};stroke:${c};stroke-width:2;fill-opacity:${hit.has(r)?.45:.12}`;
+    set(r.label,{x:r.x+6,y:r.y+18});
+    set(r.dot,{cx:r.x+r.w,cy:r.y+r.h,r:7});
+  });
+  document.getElementById('out').textContent=pairs.length?'Colliding: '+pairs.join(', '):'No collisions.';
+}
+const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());
+s.addEventListener('pointerdown',e=>{
+  const r=rects.find(r=>r.g.contains(e.target));
+  if(!r)return;
+  const p=pt(e);drag={r,resize:e.target===r.dot,dx:p.x-r.x,dy:p.y-r.y};
+  s.appendChild(r.g);s.setPointerCapture(e.pointerId);
+});
+s.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const p=pt(e),r=drag.r,cl=(v,hi)=>Math.round(Math.min(hi,Math.max(0,v)));
+  if(drag.resize){r.w=Math.max(30,cl(p.x-r.x,400-r.x));r.h=Math.max(30,cl(p.y-r.y,300-r.y))}
+  else{r.x=cl(p.x-drag.dx,400-r.w);r.y=cl(p.y-drag.dy,300-r.h)}
+  draw();
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>s.addEventListener(n,()=>drag=null));
+draw();
+</script>
+</body>
+</html>
