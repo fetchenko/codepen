@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fetchenko.github.io/codepen/sitemap.xml
